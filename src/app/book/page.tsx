@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { PRACTICE_NAME } from "@/lib/config";
 import { BookingForm } from "./booking-form";
 import { getActiveSessionTypes, getOpenSlots, upcomingDates } from "@/lib/slots";
@@ -96,6 +97,7 @@ export default async function BookPage({
           </Link>
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

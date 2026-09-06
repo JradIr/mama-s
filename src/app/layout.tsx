@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: PRACTICE_NAME,
-  description: "Request a counseling session. No account needed.",
+  description: "Private counseling with Leah. Request a session — no account needed.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

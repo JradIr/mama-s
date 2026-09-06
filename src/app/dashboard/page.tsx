@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { booking, sessionType } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatManila } from "@/lib/slots";
@@ -118,6 +119,7 @@ export default async function DashboardPage() {
           )}
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }
