@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -79,3 +80,28 @@ export const bookingRelations = relations(booking, ({ one }) => ({
     references: [sessionType.id],
   }),
 }));
+
+export const clientNote = pgTable(
+  "client_note",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    clientEmail: text("client_email").notNull(),
+    clientName: text("client_name").notNull(),
+    body: text("body").notNull().default(""),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+      mode: "date",
+    })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+      mode: "date",
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("client_note_email_idx").on(table.clientEmail)],
+);

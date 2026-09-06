@@ -29,6 +29,74 @@ export async function signOut() {
   redirect("/login");
 }
 
+export type CounselorFormState = {
+  error?: string;
+  success?: string;
+};
+
+export async function updateCounselorName(
+  _prev: CounselorFormState,
+  formData: FormData,
+): Promise<CounselorFormState> {
+  await requireSession();
+
+  const name = String(formData.get("name") ?? "").trim();
+
+  if (name.length < 2) {
+    return { error: "Please enter a name." };
+  }
+
+  try {
+    await auth.api.updateUser({
+      body: { name },
+      headers: await headers(),
+    });
+  } catch {
+    return { error: "Could not update the name." };
+  }
+
+  revalidatePath("/dashboard", "layout");
+  return { success: "Name updated." };
+}
+
+export async function changeCounselorPassword(
+  _prev: CounselorFormState,
+  formData: FormData,
+): Promise<CounselorFormState> {
+  await requireSession();
+
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (newPassword.length < 8) {
+    return { error: "Use at least 8 characters for the new password." };
+  }
+
+  if (newPassword !== confirmPassword) {
+    return { error: "New password and confirmation do not match." };
+  }
+
+  if (currentPassword === newPassword) {
+    return { error: "Choose a password that is different from the current one." };
+  }
+
+  try {
+    await auth.api.changePassword({
+      body: {
+        currentPassword,
+        newPassword,
+        revokeOtherSessions: true,
+      },
+      headers: await headers(),
+    });
+  } catch {
+    return { error: "Could not change the password. Check the current password." };
+  }
+
+  return { success: "Password updated. Other signed-in sessions were signed out." };
+}
+
 export async function updateBookingStatus(
   bookingId: string,
   status: "confirmed" | "cancelled",

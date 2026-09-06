@@ -1,11 +1,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Bebas_Neue } from "next/font/google";
+import { Bebas_Neue, Source_Sans_3 } from "next/font/google";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { PRACTICE_NAME } from "@/lib/config";
 import { LoginForm } from "./login-form";
+
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+});
 
 const bebasNeue = Bebas_Neue({
   weight: "400",
@@ -22,7 +26,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-1 flex-col bg-[#faf8f5]">
+    <div className={`${sourceSans.className} flex min-h-svh flex-1 flex-col bg-[#faf8f5]`}>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-16">
         <Card>
           <CardHeader className="items-center text-center">

@@ -43,7 +43,9 @@ export default async function RequestsPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Requests</h1>
+      <h1 className="[font-family:var(--font-bebas)] text-4xl tracking-wide text-stone-900 uppercase sm:text-5xl">
+        Requests
+      </h1>
       <p className="mt-2 text-sm text-stone-500">People who asked for a time.</p>
 
       <section className="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white">

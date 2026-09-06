@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant laptop (@media (min-width: 1024px) and (hover: hover) and (pointer: fine));
 
 @theme inline {
   --color-background: var(--background);

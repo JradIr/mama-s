@@ -42,16 +42,21 @@ async function seed() {
     console.log("Seeded Monday–Friday 9:00–17:00 availability.");
   }
 
-  const [existingUser] = await db
+  const counselorName = process.env.COUNSELOR_NAME ?? "Counselor";
+  const passwordHash = await hashPassword(counselorPassword);
+
+  const [existingByEmail] = await db
     .select()
     .from(user)
     .where(eq(user.email, counselorEmail));
+  const [onlyUser] = existingByEmail ? [existingByEmail] : await db.select().from(user).limit(1);
+  const counselor = existingByEmail ?? onlyUser;
 
-  if (!existingUser) {
+  if (!counselor) {
     const userId = crypto.randomUUID();
     await db.insert(user).values({
       id: userId,
-      name: process.env.COUNSELOR_NAME ?? "Counselor",
+      name: counselorName,
       email: counselorEmail,
       emailVerified: true,
     });
@@ -62,12 +67,42 @@ async function seed() {
       issuer: "local:credential",
       accountId: userId,
       providerId: "credential",
-      password: await hashPassword(counselorPassword),
+      password: passwordHash,
     });
 
     console.log(`Created counselor login for ${counselorEmail}`);
   } else {
-    console.log(`Counselor ${counselorEmail} already exists.`);
+    await db
+      .update(user)
+      .set({
+        name: counselorName,
+        email: counselorEmail,
+        emailVerified: true,
+      })
+      .where(eq(user.id, counselor.id));
+
+    const [credential] = await db
+      .select()
+      .from(account)
+      .where(eq(account.userId, counselor.id));
+
+    if (credential) {
+      await db
+        .update(account)
+        .set({ password: passwordHash })
+        .where(eq(account.id, credential.id));
+    } else {
+      await db.insert(account).values({
+        id: crypto.randomUUID(),
+        userId: counselor.id,
+        issuer: "local:credential",
+        accountId: counselor.id,
+        providerId: "credential",
+        password: passwordHash,
+      });
+    }
+
+    console.log(`Updated counselor login for ${counselorEmail}`);
   }
 
   console.log("Seed complete.");
