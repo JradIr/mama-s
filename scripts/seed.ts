@@ -1,8 +1,9 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
-import { db } from "../src/db";
 import { account, sessionType, user, weeklyAvailability } from "../src/db/schema";
+
+config({ path: ".env.local" });
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 
@@ -15,6 +16,8 @@ async function seed() {
       "Set COUNSELOR_EMAIL and COUNSELOR_PASSWORD in .env.local before seeding.",
     );
   }
+
+  const { db } = await import("../src/db");
 
   const existingTypes = await db.select().from(sessionType);
 
