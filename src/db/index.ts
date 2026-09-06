@@ -19,13 +19,16 @@ function getClient() {
     );
   }
 
-  // prepare: false is required for Supabase transaction pooler (port 6543)
-  const client = postgres(url, { prepare: false, max: 10 });
+  // prepare: false is required for Supabase transaction pooler (port 6543).
+  // max: 1 keeps serverless instances from opening a pool per request.
+  const client = postgres(url, {
+    prepare: false,
+    max: 1,
+    idle_timeout: 20,
+    connect_timeout: 10,
+  });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.postgres = client;
-  }
-
+  globalForDb.postgres = client;
   return client;
 }
 

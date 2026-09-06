@@ -3,8 +3,11 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { appUrl, authTrustedOrigins } from "@/lib/app-url";
 
 export const auth = betterAuth({
+  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL: appUrl(),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
@@ -18,6 +21,6 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
   },
-  trustedOrigins: [process.env.BETTER_AUTH_URL ?? "http://localhost:3000"],
+  trustedOrigins: authTrustedOrigins(),
   plugins: [nextCookies()],
 });

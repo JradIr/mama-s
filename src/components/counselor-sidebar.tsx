@@ -3,23 +3,25 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { PRACTICE_NAME } from "@/lib/config";
 import { signOut } from "@/app/dashboard/actions";
+import { NotificationMenu, type NotificationPreview } from "@/components/notification-menu";
 
 const bebas = "[font-family:var(--font-bebas)]";
 
 export function CounselorSidebar({
   name,
-  pendingCount,
+  unreadCount,
+  notifications,
 }: {
   name: string;
-  pendingCount: number;
+  unreadCount: number;
+  notifications: NotificationPreview[];
 }) {
   const pathname = usePathname();
   const firstName = name.trim().split(/\s+/)[0] || name;
   const [open, setOpen] = useState(false);
-  const notificationsActive = pathname.startsWith("/dashboard/notifications");
 
   const tabs = [
     {
@@ -86,27 +88,6 @@ export function CounselorSidebar({
     };
   }, [open]);
 
-  const notificationsLink = (
-    <Link
-      href="/dashboard/notifications"
-      onClick={() => setOpen(false)}
-      aria-label={
-        pendingCount > 0
-          ? `Notifications, ${pendingCount} pending`
-          : "Notifications"
-      }
-      className={[
-        "relative inline-flex size-9 items-center justify-center rounded-md text-stone-600 hover:bg-[#ddd4c8] hover:text-stone-900",
-        notificationsActive ? "bg-[#ddd4c8] text-stone-900" : "",
-      ].join(" ")}
-    >
-      <Bell className="size-4" />
-      {pendingCount > 0 ? (
-        <span className="absolute top-1 right-1 size-1.5 rounded-full bg-[#4a3728]" />
-      ) : null}
-    </Link>
-  );
-
   return (
     <>
       <aside className="sticky top-0 hidden h-svh w-52 shrink-0 flex-col border-r border-[#d9cfc3]/90 bg-[#e9e1d6] laptop:flex">
@@ -135,7 +116,9 @@ export function CounselorSidebar({
               {tab.label}
             </Link>
           ))}
-          <div className="px-1 pt-3">{notificationsLink}</div>
+          <div className="px-1 pt-3">
+            <NotificationMenu unreadCount={unreadCount} items={notifications} />
+          </div>
         </nav>
 
         <div className="mt-auto border-t border-[#d9cfc3]/90 px-3 py-3">
@@ -162,16 +145,23 @@ export function CounselorSidebar({
           >
             {PRACTICE_NAME}
           </Link>
-          <button
-            type="button"
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-stone-800 hover:bg-[#ddd4c8]"
-            aria-expanded={open}
-            aria-controls="counselor-mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <NotificationMenu
+              unreadCount={unreadCount}
+              items={notifications}
+              align="end"
+            />
+            <button
+              type="button"
+              className="inline-flex size-10 items-center justify-center rounded-full text-stone-800 hover:bg-[#ddd4c8]"
+              aria-expanded={open}
+              aria-controls="counselor-mobile-nav"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
         </div>
 
         {open ? (
@@ -195,7 +185,6 @@ export function CounselorSidebar({
                   {tab.label}
                 </Link>
               ))}
-              <div className="py-3">{notificationsLink}</div>
               <Link
                 href="/"
                 onClick={() => setOpen(false)}

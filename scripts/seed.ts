@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { account, sessionType, user, weeklyAvailability } from "../src/db/schema";
 
 config({ path: ".env.local" });
+config({ path: ".env" });
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 
@@ -13,7 +14,7 @@ async function seed() {
 
   if (!counselorEmail || !counselorPassword) {
     throw new Error(
-      "Set COUNSELOR_EMAIL and COUNSELOR_PASSWORD in .env.local before seeding.",
+      "Set COUNSELOR_EMAIL and COUNSELOR_PASSWORD before seeding.",
     );
   }
 

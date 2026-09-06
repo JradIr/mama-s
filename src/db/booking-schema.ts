@@ -56,6 +56,10 @@ export const booking = pgTable(
     clientPhone: text("client_phone"),
     notes: text("notes"),
     status: bookingStatus("status").notNull().default("pending"),
+    notificationReadAt: timestamp("notification_read_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
     createdAt: timestamp("created_at", {
       withTimezone: true,
       mode: "date",

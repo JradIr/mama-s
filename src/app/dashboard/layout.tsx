@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import { count, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Bebas_Neue, Source_Sans_3 } from "next/font/google";
 import { CounselorSidebar } from "@/components/counselor-sidebar";
 import { db } from "@/db";
-import { booking } from "@/db/schema";
+import { booking, sessionType } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { formatManilaDate } from "@/lib/time";
 
 const sourceSans = Source_Sans_3({
   subsets: ["latin"],
@@ -32,10 +33,23 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const [pending] = await db
-    .select({ value: count() })
+  const pendingRows = await db
+    .select({
+      booking,
+      sessionType,
+    })
     .from(booking)
-    .where(eq(booking.status, "pending"));
+    .innerJoin(sessionType, eq(booking.sessionTypeId, sessionType.id))
+    .where(eq(booking.status, "pending"))
+    .orderBy(desc(booking.createdAt));
+
+  const unreadCount = pendingRows.filter((row) => !row.booking.notificationReadAt).length;
+  const notifications = pendingRows.slice(0, 5).map(({ booking: item, sessionType: type }) => ({
+    id: item.id,
+    clientName: item.clientName,
+    summary: `${formatManilaDate(item.startsAt)} · ${type.name}`,
+    unread: !item.notificationReadAt,
+  }));
 
   return (
     <div
@@ -43,7 +57,8 @@ export default async function DashboardLayout({
     >
       <CounselorSidebar
         name={session.user.name}
-        pendingCount={pending?.value ?? 0}
+        unreadCount={unreadCount}
+        notifications={notifications}
       />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

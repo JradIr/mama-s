@@ -60,11 +60,6 @@ export function LoginForm() {
             {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
-        <div className="flex justify-end">
-          <button type="button" className="text-xs text-stone-400 hover:text-stone-600">
-            Forgot password?
-          </button>
-        </div>
       </div>
       {error ? (
         <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">

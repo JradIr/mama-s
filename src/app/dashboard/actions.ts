@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -27,6 +27,18 @@ export async function signOut() {
     headers: await headers(),
   });
   redirect("/login");
+}
+
+export async function markAllNotificationsRead() {
+  await requireSession();
+
+  await db
+    .update(booking)
+    .set({ notificationReadAt: new Date() })
+    .where(and(eq(booking.status, "pending"), isNull(booking.notificationReadAt)));
+
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/dashboard/notifications");
 }
 
 export type CounselorFormState = {

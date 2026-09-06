@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { appUrl } from "@/lib/app-url";
 import { PRACTICE_NAME } from "@/lib/config";
 import "./globals.css";
 
@@ -14,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(appUrl()),
   title: PRACTICE_NAME,
   description: "Private counseling with Lea. Request a session — no account needed.",
 };

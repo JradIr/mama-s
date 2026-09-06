@@ -41,9 +41,30 @@ npm run dev
 | Emails | Resend |
 | Pages and booking rules | Next.js |
 
+## 4. Deploy (Vercel)
+
+This app is a standard Next.js server deployment. Supabase stays the database; do not enable Supabase Auth.
+
+1. Push the repo to GitHub and import it on [Vercel](https://vercel.com).
+2. Set **Node.js 20** or newer.
+3. Add every variable from `.env.example` in the Vercel project settings. Use the **transaction pooler** URL (`6543`) for `DATABASE_URL`.
+4. Set `BETTER_AUTH_URL` to the public site origin, for example `https://your-domain.com` (no trailing slash). Keep `BETTER_AUTH_SECRET` the same value you use locally.
+5. For booking emails that reach clients, verify a domain in Resend and set `EMAIL_FROM` to that domain. `onboarding@resend.dev` only delivers to your own Resend account.
+6. From this machine, against the same database:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+7. Deploy. After the first deploy, open `/login` with the counselor email and password from seed.
+
+Do not put `.env.local` in git. Do not use `db:push` in production; use `db:migrate`.
+
 ## Scripts
 
 - `npm run dev` — local app
+- `npm run build` — production build
 - `npm run db:generate` — write SQL migrations from schema
 - `npm run db:migrate` — apply migrations
 - `npm run db:push` — push schema without migration files (dev only)
