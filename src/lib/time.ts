@@ -22,6 +22,12 @@ export function manilaDateTime(date: string, time: string) {
   return new Date(`${date}T${time}:00${MANILA_OFFSET}`);
 }
 
+export function addManilaDays(date: string, days: number) {
+  const noon = new Date(`${date}T12:00:00${MANILA_OFFSET}`);
+  noon.setTime(noon.getTime() + days * 24 * 60 * 60 * 1000);
+  return toManilaDateString(noon);
+}
+
 export function formatManilaDate(date: Date) {
   return new Intl.DateTimeFormat("en-PH", {
     timeZone: TIMEZONE,

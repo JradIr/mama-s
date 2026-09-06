@@ -4,7 +4,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { PRACTICE_NAME } from "@/lib/config";
 import { BookingForm } from "./booking-form";
 import { DateCalendar } from "./date-calendar";
+import { listBlockedDates } from "@/lib/blocked-dates";
 import { getActiveSessionTypes, getOpenSlots, toManilaDateString } from "@/lib/slots";
+import { addManilaDays } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +21,21 @@ export default async function BookPage({
   const sessionTypes = await getActiveSessionTypes();
   const selectedType = sessionTypes.find((type) => type.id === params.type) ?? sessionTypes[0];
   const today = toManilaDateString(new Date());
+  const blockedDates = await listBlockedDates();
+  const blocked = new Set(blockedDates);
   const requestedDate = params.date ?? today;
-  const selectedDate = requestedDate < today ? today : requestedDate;
+  let selectedDate = requestedDate < today ? today : requestedDate;
+
+  if (blocked.has(selectedDate)) {
+    selectedDate = today;
+    for (let offset = 0; offset < 60; offset += 1) {
+      const candidate = addManilaDays(today, offset);
+      if (!blocked.has(candidate)) {
+        selectedDate = candidate;
+        break;
+      }
+    }
+  }
   const slots = selectedType
     ? await getOpenSlots(selectedDate, selectedType.durationMinutes)
     : [];
@@ -52,6 +67,7 @@ export default async function BookPage({
               selectedDate={selectedDate}
               selectedTypeId={selectedType.id}
               sessionTypes={sessionTypes}
+              blockedDates={blockedDates}
             />
 
             <BookingForm

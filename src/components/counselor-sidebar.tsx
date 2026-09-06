@@ -33,6 +33,11 @@ export function CounselorSidebar({
       active: pathname.startsWith("/dashboard/notebook"),
     },
     {
+      href: "/dashboard/calendar",
+      label: "Calendar",
+      active: pathname.startsWith("/dashboard/calendar"),
+    },
+    {
       href: "/dashboard/profile",
       label: "Profile",
       active: pathname.startsWith("/dashboard/profile"),

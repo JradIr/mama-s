@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: PRACTICE_NAME,
-  description: "Private counseling with Leah. Request a session — no account needed.",
+  description: "Private counseling with Lea. Request a session — no account needed.",
 };
 
 export const viewport: Viewport = {

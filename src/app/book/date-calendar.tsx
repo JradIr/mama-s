@@ -49,15 +49,18 @@ export function DateCalendar({
   selectedDate,
   selectedTypeId,
   sessionTypes,
+  blockedDates = [],
 }: {
   selectedDate: string;
   selectedTypeId: string;
   sessionTypes: SessionTypeOption[];
+  blockedDates?: string[];
 }) {
   const router = useRouter();
   const today = manilaToday();
   const todayParts = parseYearMonth(today);
   const [view, setView] = useState(() => parseYearMonth(selectedDate));
+  const blocked = useMemo(() => new Set(blockedDates), [blockedDates]);
 
   const cells = useMemo(() => {
     const firstWeekday = weekdayOf(view.year, view.month, 1);
@@ -139,6 +142,8 @@ export function DateCalendar({
 
               const date = toDateString(view.year, view.month, day);
               const isPast = date < today;
+              const isBlocked = blocked.has(date);
+              const isClosed = isPast || isBlocked;
               const isSelected = date === selectedDate;
               const isToday = date === today;
 
@@ -146,15 +151,15 @@ export function DateCalendar({
                 <button
                   key={date}
                   type="button"
-                  disabled={isPast}
+                  disabled={isClosed}
                   onClick={() => goTo(date, selectedTypeId)}
                   className={[
                     "flex h-10 w-full items-center justify-center rounded-full text-sm sm:h-9",
-                    isPast
+                    isClosed
                       ? "cursor-not-allowed text-stone-300"
                       : "text-stone-800 hover:bg-stone-100",
-                    isSelected ? "bg-stone-900 text-white hover:bg-stone-900" : "",
-                    !isSelected && isToday ? "ring-1 ring-stone-400" : "",
+                    isSelected && !isClosed ? "bg-stone-900 text-white hover:bg-stone-900" : "",
+                    !isSelected && isToday && !isClosed ? "ring-1 ring-stone-400" : "",
                   ].join(" ")}
                 >
                   {day}

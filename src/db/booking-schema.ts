@@ -105,3 +105,16 @@ export const clientNote = pgTable(
   },
   (table) => [index("client_note_email_idx").on(table.clientEmail)],
 );
+
+export const blockedDate = pgTable("blocked_date", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  date: text("date").notNull().unique(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+    mode: "date",
+  })
+    .defaultNow()
+    .notNull(),
+});

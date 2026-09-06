@@ -23,7 +23,7 @@ const steps = [
   {
     number: "03",
     title: "Get confirmation",
-    body: "Ate Leah reviews the request and confirms by email.",
+    body: "Ate Lea reviews the request and confirms by email.",
   },
 ];
 
@@ -59,7 +59,7 @@ export default function Home() {
           <p
             className={`${instrumentSerif.className} text-[1.65rem] leading-snug text-stone-800 sm:text-3xl`}
           >
-            Pastoral counseling and companionship with Ate Leah
+            Pastoral counseling and companionship with Ate Lea
           </p>
           <p className="mx-auto mt-5 max-w-xl text-base leading-8 text-stone-600">
             A quiet space to talk through what you are carrying — faith, family,
@@ -93,7 +93,7 @@ export default function Home() {
             </h2>
             <div className="mt-6 space-y-5 text-base leading-8 text-stone-600">
               <p>
-                Ate Leah offers pastoral counseling and companionship for people who
+                Ate Lea offers pastoral counseling and companionship for people who
                 want a steady, faith-informed space to be heard. This is not a clinic
                 and not a lecture. It is time set aside so you can speak honestly,
                 pray if you wish, and leave a little less alone with it.
@@ -119,7 +119,7 @@ export default function Home() {
             <h2
               className={`${instrumentSerif.className} mt-4 text-[1.85rem] text-stone-900 sm:text-4xl`}
             >
-              How to reach Ate Leah
+              How to reach Ate Lea
             </h2>
             <p className="mt-6 max-w-xl text-base leading-8 text-stone-600">
               The simplest way is to request a time. After you send a booking, she

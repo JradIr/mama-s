@@ -2,6 +2,7 @@ import { and, eq, gt, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { booking, sessionType, weeklyAvailability } from "@/db/schema";
 import { TIMEZONE } from "@/lib/config";
+import { isDateBlocked } from "@/lib/blocked-dates";
 import {
   formatManila,
   formatManilaDate,
@@ -66,6 +67,10 @@ export function rangesOverlap(
 }
 
 export async function getOpenSlots(date: string, durationMinutes: number) {
+  if (await isDateBlocked(date)) {
+    return [];
+  }
+
   const weekday = manilaWeekday(date);
   const dayStart = manilaDateTime(date, "00:00");
   const nextDay = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);

@@ -32,7 +32,7 @@ export function SiteFooter({ showCounselorLink = true }: { showCounselorLink?: b
             {PRACTICE_NAME}
           </p>
           <p className="mt-2 max-w-xs text-sm leading-6 text-stone-500">
-            Pastoral counseling and companionship with Ate Leah. A quiet space
+            Pastoral counseling and companionship with Ate Lea. A quiet space
             in Manila.
           </p>
           <a
