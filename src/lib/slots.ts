@@ -1,4 +1,4 @@
-import { and, eq, gte, ne } from "drizzle-orm";
+import { and, eq, gt, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { booking, sessionType, weeklyAvailability } from "@/db/schema";
 import { MANILA_OFFSET, TIMEZONE } from "@/lib/config";
@@ -75,19 +75,39 @@ export function upcomingDates(count = DAYS_AHEAD) {
   return dates;
 }
 
+export function rangesOverlap(
+  startsAt: Date,
+  endsAt: Date,
+  otherStartsAt: Date,
+  otherEndsAt: Date,
+) {
+  return startsAt < otherEndsAt && otherStartsAt < endsAt;
+}
+
 export async function getOpenSlots(date: string, durationMinutes: number) {
   const weekday = manilaWeekday(date);
+  const dayStart = manilaDateTime(date, "00:00");
+  const nextDay = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
   const windows = await db
     .select()
     .from(weeklyAvailability)
     .where(eq(weeklyAvailability.weekday, weekday));
 
   const taken = await db
-    .select({ startsAt: booking.startsAt })
+    .select({
+      startsAt: booking.startsAt,
+      endsAt: booking.endsAt,
+    })
     .from(booking)
-    .where(and(ne(booking.status, "cancelled"), gte(booking.startsAt, manilaDateTime(date, "00:00"))));
+    .where(
+      and(
+        ne(booking.status, "cancelled"),
+        lt(booking.startsAt, nextDay),
+        gt(booking.endsAt, dayStart),
+      ),
+    );
 
-  const takenTimes = new Set(taken.map((row) => row.startsAt.toISOString()));
   const now = new Date();
   const slots: OpenSlot[] = [];
 
@@ -99,8 +119,11 @@ export async function getOpenSlots(date: string, durationMinutes: number) {
       const time = timeFromMinutes(cursor);
       const startsAt = manilaDateTime(date, time);
       const endsAt = new Date(startsAt.getTime() + durationMinutes * 60 * 1000);
+      const overlaps = taken.some((row) =>
+        rangesOverlap(startsAt, endsAt, row.startsAt, row.endsAt),
+      );
 
-      if (startsAt > now && !takenTimes.has(startsAt.toISOString())) {
+      if (startsAt > now && !overlaps) {
         slots.push({
           startsAt,
           endsAt,

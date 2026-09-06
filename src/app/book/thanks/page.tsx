@@ -6,8 +6,8 @@ export default function ThanksPage() {
   return (
     <div className="flex min-h-full flex-col bg-stone-50">
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-stone-900">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-16">
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
           Request received
         </h1>
         <p className="mt-4 text-stone-600">

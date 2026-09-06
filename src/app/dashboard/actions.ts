@@ -22,6 +22,13 @@ async function requireSession() {
   return session;
 }
 
+export async function signOut() {
+  await auth.api.signOut({
+    headers: await headers(),
+  });
+  redirect("/login");
+}
+
 export async function updateBookingStatus(
   bookingId: string,
   status: "confirmed" | "cancelled",

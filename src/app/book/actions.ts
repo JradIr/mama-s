@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, lt, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -9,11 +9,18 @@ import { booking, sessionType } from "@/db/schema";
 import { sendBookingEmails } from "@/lib/email";
 import { formatManila, getOpenSlots, toManilaDateString } from "@/lib/slots";
 
+const gmailAddress = z
+  .email()
+  .transform((value) => value.trim().toLowerCase())
+  .refine((email) => email.endsWith("@gmail.com"), {
+    message: "Please use a Gmail address.",
+  });
+
 const bookingSchema = z.object({
   sessionTypeId: z.string().min(1),
   startsAt: z.iso.datetime(),
   clientName: z.string().trim().min(2).max(100),
-  clientEmail: z.email(),
+  clientEmail: gmailAddress,
   clientPhone: z.string().trim().max(30).optional(),
   notes: z.string().trim().max(1000).optional(),
 });
@@ -22,13 +29,12 @@ export type BookingState = {
   error?: string;
 };
 
-function isUniqueViolation(error: unknown) {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code: string }).code === "23505"
-  );
+function postgresCode(error: unknown) {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    return String((error as { code: string }).code);
+  }
+
+  return null;
 }
 
 export async function createBooking(
@@ -45,7 +51,15 @@ export async function createBooking(
   });
 
   if (!parsed.success) {
-    return { error: "Please check your details and pick an open time." };
+    const gmailError = parsed.error.issues.some((issue) =>
+      issue.path.includes("clientEmail"),
+    );
+
+    return {
+      error: gmailError
+        ? "Please use a Gmail address (@gmail.com)."
+        : "Please check your details and pick an open time.",
+    };
   }
 
   const startsAt = new Date(parsed.data.startsAt);
@@ -73,18 +87,38 @@ export async function createBooking(
   }
 
   try {
-    await db.insert(booking).values({
-      sessionTypeId: type.id,
-      startsAt: slot.startsAt,
-      endsAt: slot.endsAt,
-      clientName: parsed.data.clientName,
-      clientEmail: parsed.data.clientEmail,
-      clientPhone: parsed.data.clientPhone,
-      notes: parsed.data.notes,
-      status: "pending",
+    await db.transaction(async (tx) => {
+      const conflicts = await tx
+        .select({ id: booking.id })
+        .from(booking)
+        .where(
+          and(
+            ne(booking.status, "cancelled"),
+            lt(booking.startsAt, slot.endsAt),
+            gt(booking.endsAt, slot.startsAt),
+          ),
+        )
+        .limit(1);
+
+      if (conflicts.length > 0) {
+        throw Object.assign(new Error("SLOT_TAKEN"), { code: "SLOT_TAKEN" });
+      }
+
+      await tx.insert(booking).values({
+        sessionTypeId: type.id,
+        startsAt: slot.startsAt,
+        endsAt: slot.endsAt,
+        clientName: parsed.data.clientName,
+        clientEmail: parsed.data.clientEmail,
+        clientPhone: parsed.data.clientPhone,
+        notes: parsed.data.notes,
+        status: "pending",
+      });
     });
   } catch (error) {
-    if (isUniqueViolation(error)) {
+    const code = postgresCode(error);
+
+    if (code === "SLOT_TAKEN" || code === "23505" || code === "23P01") {
       return { error: "That time was just taken. Please pick another slot." };
     }
 

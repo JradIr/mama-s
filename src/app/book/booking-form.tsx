@@ -43,7 +43,7 @@ export function BookingForm({
             {slots.map((slot) => (
               <label
                 key={slot.startsAtIso}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
+                className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
               >
                 <input
                   type="radio"
@@ -66,7 +66,17 @@ export function BookingForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="clientEmail">Email</Label>
-          <Input id="clientEmail" name="clientEmail" type="email" required />
+          <Input
+            id="clientEmail"
+            name="clientEmail"
+            type="email"
+            required
+            pattern=".+@[gG][mM][aA][iI][lL]\.com"
+            title="Please use a Gmail address (@gmail.com)"
+            placeholder="name@gmail.com"
+            autoComplete="email"
+          />
+          <p className="text-xs text-stone-500">Gmail addresses only (@gmail.com).</p>
         </div>
       </div>
 
@@ -86,7 +96,7 @@ export function BookingForm({
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pending || slots.length === 0}>
+      <Button type="submit" disabled={pending || slots.length === 0} className="h-11 w-full sm:h-8 sm:w-auto">
         {pending ? "Sending request…" : "Request this time"}
       </Button>
       <p className="text-xs text-muted-foreground">
